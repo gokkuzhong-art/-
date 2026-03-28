@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Steal a Brainrot トレード診断 | 選択式 WFL + 需要+値段</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, 'Inter', sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0c17, #03050b);
+            margin: 0;
+            padding: 24px 16px;
+        }
+        .app-container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #FFD966, #FF9966, #FF5E7C);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 0;
+        }
+        .header p {
+            color: #8e9bb5;
+            margin-top: 6px;
+            font-size: 0.85rem;
+        }
+        .trade-dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .offer-panel {
+            flex: 1;
+            min-width: 320px;
+            background: rgba(12, 18, 32, 0.9);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid rgba(255, 180, 70, 0.3);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+        }
+        .offer-panel h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            margin: 0 0 12px 0;
+        }
+        .your-color { color: #6ee7b7; border-left: 5px solid #6ee7b7; padding-left: 16px; }
+        .their-color { color: #fba8a8; border-left: 5px solid #f87171; padding-left: 16px; }
+        .select-section {
+            margin-bottom: 20px;
+        }
+        .brainrot-select {
+            width: 100%;
+            background: #0b0f1a;
+            border: 1px solid #2a3452;
+            border-radius: 60px;
+            padding: 12px 18px;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .brainrot-select:hover {
+            border-color: #ffaa55;
+        }
+        .add-btn {
+            background: #ff8c42;
+            border: none;
+            border-radius: 60px;
+            padding: 10px 20px;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #1e1a0c;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+        .add-btn:hover {
+            background: #ffaa66;
+            transform: scale(0.98);
+        }
+        .items-list {
+            min-height: 260px;
+            background: #080c16cc;
+            border-radius: 20px;
+            padding: 12px;
+            margin: 16px 0;
+        }
+        .brainrot-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #192133;
+            margin: 6px;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .demand-badge {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: #2a2f44;
+        }
+        .demand-S { background: #f5b042; color: #1e1a0c; }
+        .demand-A { background: #6e9f5e; color: white; }
+        .demand-B { background: #4c7a8c; color: white; }
+        .demand-C { background: #6b5f7e; color: white; }
+        .demand-D { background: #5a4c6e; color: #ccc; }
+        .remove-chip {
+            background: none;
+            border: none;
+            color: #ff9f8f;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 6px;
+            font-size: 1rem;
+        }
+        .total-stats {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #2a3452;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            font-weight: bold;
+            font-size: 0.85rem;
+            gap: 8px;
+        }
+        .verdict-card {
+            background: #070d1b;
+            border-radius: 28px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid #ffb347;
+        }
+        .verdict-win { color: #6ee7b7; font-size: 1.8rem; font-weight: 800; }
+        .verdict-fair { color: #facc15; font-size: 1.8rem; font-weight: 800; }
+        .verdict-lose { color: #f87171; font-size: 1.8rem; font-weight: 800; }
+        .detail-text { color: #cbd5e6; margin-top: 12px; font-size: 0.9rem; }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0 0;
+            font-size: 0.7rem;
+            color: #8f9bb3;
+        }
+        button {
+            cursor: pointer;
+        }
+        .clear-btn {
+            background: #3a2a4a;
+            width: 100%;
+            margin-top: 12px;
+            padding: 8px;
+            border-radius: 40px;
+            border: none;
+            color: white;
+            font-weight: bold;
+        }
+        .category-label {
+            font-size: 0.7rem;
+            color: #ffaa77;
+            margin-left: 8px;
+        }
+        @media (max-width: 800px) {
+            .offer-panel { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>🧠 STEAL A BRAINROT · 選択式トレード診断</h1>
+        <p>🐄 価値基準: La Vacca Saturno Saturnita = 1 ｜ 需要 S > A > B > C > D ｜ 参考値段(R$)</p>
+    </div>
+
+    <div class="trade-dashboard">
+        <!-- YOUR OFFER -->
+        <div class="offer-panel">
+            <h2 class="your-color">📤 YOUR OFFER (あなたの出品)</h2>
+            <div class="select-section">
+                <select id="yourSelect" class="brainrot-select">
+                    <option value="">-- キャラクターを選択 --</option>
+                </select>
+                <button id="yourAddBtn" class="add-btn">➕ 選択したキャラを追加</button>
+            </div>
+            <div id="yourItemsContainer" class="items-list"></div>
+            <div class="total-stats">
+                <span>💰 合計価値: <strong id="yourTotalVal">0.00</strong></span>
+                <span>📈 需要傾向: <strong id="yourDemandScore">-</strong></span>
+                <span>💎 参考値段: <strong id="yourRobuxVal">0 R$</strong></span>
+            </div>
+            <button id="clearYourBtn" class="clear-btn">🗑️ すべて削除</button>
+        </div>
+
+        <!-- THEIR OFFER -->
+        <div class="offer-panel">
+            <h2 class="their-color">📥 THEIR OFFER (相手の出品)</h2>
+            <div class="select-section">
+                <select id="theirSelect" class="brainrot-select">
+                    <option value="">-- キャラクターを選択 --</option>
+                </select>
+                <button id="theirAddBtn" class="add-btn">➕ 選択したキャラを追加</button>
+            </div>
+            <div id="theirItemsContainer" class="items-list"></div>
+            <div class="total-stats">
+                <span>💰 合計価値: <strong id="theirTotalVal">0.00</strong></span>
+                <span>📈 需要傾向: <strong id="theirDemandScore">-</strong></span>
+                <span>💎 参考値段: <strong id="theirRobuxVal">0 R$</strong></span>
+            </div>
+            <button id="clearTheirBtn" class="clear-btn">🗑️ すべて削除</button>
+        </div>
+    </div>
+
+    <!-- 診断結果 -->
+    <div class="verdict-card">
+        <div id="verdictTitle">⚖️ トレードを診断しよう</div>
+        <div id="verdictSub" class="detail-text">両方のパネルにキャラを追加して「診断実行」を押してください</div>
+        <button id="diagnoseBtn" style="background:#ff8c42; margin-top: 18px; padding: 10px 28px; border-radius: 60px; font-weight: bold; border: none;">🔍 WFL 診断する</button>
+    </div>
+    <div class="legend">
+        <span>✅ WIN: あなたが得 | ⚖️ FAIR: 公平 | ❌ LOSE: 損</span>
+        <span>🐄 価値1 = La Vacca Saturno Saturnita | 💰 値段はRAP相場参考</span>
+        <span>📌 突然変異(Mutation)は別途価値変動あり</span>
+    </div>
+</div>
+
+<script>
+    // ======================= 完全データベース (330+種) =======================
+    const BRAINROT_DB = {
+        // ----- OG 最上位 -----
+        "Strawberry Elephant": { value: 50000, demand: "S", priceRobux: 18500, category: "OG" },
+        "Skibidi Toilet": { value: 35000, demand: "S", priceRobux: 13000, category: "OG" },
+        "Meowl": { value: 25000, demand: "S", priceRobux: 9200, category: "OG" },
+        // ----- Secret 超レア -----
+        "Dragon Gingerini": { value: 9500, demand: "S", priceRobux: 3500, category: "Secret" },
+        "Dragon Cannelloni": { value: 5500, demand: "S", priceRobux: 2100, category: "Secret" },
+        "Hydra Dragon Cannelloni": { value: 5000, demand: "S", priceRobux: 1900, category: "Secret" },
+        "Cerberus": { value: 4500, demand: "A", priceRobux: 1700, category: "Secret" },
+        "Rosey and Teddy": { value: 3800, demand: "A", priceRobux: 1450, category: "Secret" },
+        "Ketupat Bros": { value: 2700, demand: "A", priceRobux: 1050, category: "Secret" },
+        "Ginger Gerat": { value: 2500, demand: "A", priceRobux: 980, category: "Secret" },
+        "La Supreme Combinasion": { value: 2400, demand: "A", priceRobux: 920, category: "Secret" },
+        "Capitano Moby": { value: 2000, demand: "B+", priceRobux: 780, category: "Secret" },
+        "Cooki and Milki": { value: 2000, demand: "A", priceRobux: 790, category: "Secret" },
+        "Reinito Sleighito": { value: 2000, demand: "B", priceRobux: 760, category: "Secret" },
+        "Burguro And Fryuro": { value: 1600, demand: "B+", priceRobux: 620, category: "Secret" },
+        "Spooky and Pumpky": { value: 1200, demand: "B", priceRobux: 470, category: "Secret" },
+        "Fragrama and Chocrama": { value: 1100, demand: "B", priceRobux: 430, category: "Secret" },
+        "Los Primos": { value: 1000, demand: "B", priceRobux: 390, category: "Secret" },
+        "Garama and Madundung": { value: 980, demand: "B", priceRobux: 380, category: "Secret" },
+        "La Casa Boo": { value: 950, demand: "B", priceRobux: 370, category: "Secret" },
+        "Popcuru and Fizzuru": { value: 900, demand: "B", priceRobux: 350, category: "Secret" },
+        "Rosetti Tualetti": { value: 900, demand: "C+", priceRobux: 340, category: "Secret" },
+        "Jolly Jolly Sahur": { value: 700, demand: "C+", priceRobux: 270, category: "Secret" },
+        "La Secret Combinasion": { value: 550, demand: "C", priceRobux: 215, category: "Secret" },
+        "La Ginger Sekolah": { value: 500, demand: "C", priceRobux: 195, category: "Secret" },
+        "Chillin Chili": { value: 450, demand: "C", priceRobux: 175, category: "Secret" },
+        "Tang Tang Keletang": { value: 400, demand: "C", priceRobux: 158, category: "Secret" },
+        "Ketupat Kepat": { value: 360, demand: "C", priceRobux: 142, category: "Secret" },
+        "La Taco Combinasion": { value: 330, demand: "C", priceRobux: 130, category: "Secret" },
+        "Tictac Sahur": { value: 330, demand: "C", priceRobux: 130, category: "Secret" },
+        "Los Bros": { value: 320, demand: "C", priceRobux: 125, category: "Secret" },
+        "Los Spaghettis": { value: 300, demand: "C", priceRobux: 118, category: "Secret" },
+        "Chipso and Queso": { value: 300, demand: "C", priceRobux: 118, category: "Secret" },
+        "Los Jolly Combinasionas": { value: 300, demand: "C", priceRobux: 115, category: "Secret" },
+        "Nuclearo Dinossauro": { value: 300, demand: "C", priceRobux: 115, category: "Secret" },
+        "Orcaledon": { value: 275, demand: "C", priceRobux: 108, category: "Secret" },
+        "Spaghetti Tualetti": { value: 275, demand: "C", priceRobux: 107, category: "Secret" },
+        "La Jolly Grande": { value: 260, demand: "C", priceRobux: 102, category: "Secret" },
+        "La Romantic Grande": { value: 250, demand: "C", priceRobux: 98, category: "Secret" },
+        "List List List Sahur": { value: 245, demand: "C", priceRobux: 96, category: "Secret" },
+        "Los Candies": { value: 245, demand: "C", priceRobux: 96, category: "Secret" },
+        "Money Money Puggy": { value: 240, demand: "C", priceRobux: 94, category: "Secret" },
+        "W or L": { value: 220, demand: "C", priceRobux: 86, category: "Secret" },
+        "La Extinct Grande": { value: 200, demand: "C", priceRobux: 78, category: "Secret" },
+        "Gobblino Uniciclino": { value: 200, demand: "C", priceRobux: 78, category: "Secret" },
+        "Las Sis": { value: 200, demand: "C", priceRobux: 77, category: "Secret" },
+        "Eviledon": { value: 200, demand: "C", priceRobux: 77, category: "Secret" },
+        "Los Puggies": { value: 150, demand: "C", priceRobux: 59, category: "Secret" },
+        "Brunito Marsito": { value: 150, demand: "C", priceRobux: 58, category: "Secret" },
+        "Money Money Reindeer": { value: 140, demand: "C", priceRobux: 55, category: "Secret" },
+        "La Spooky Grande": { value: 130, demand: "D+", priceRobux: 51, category: "Secret" },
+        "Los 25": { value: 130, demand: "D+", priceRobux: 51, category: "Secret" },
+        "Chicleteira Cupideira": { value: 125, demand: "D+", priceRobux: 49, category: "Secret" },
+        "Tuff Toucan": { value: 120, demand: "D+", priceRobux: 47, category: "Secret" },
+        "Spinny Hammy": { value: 120, demand: "D+", priceRobux: 47, category: "Secret" },
+        "Esok Sekolah": { value: 110, demand: "D", priceRobux: 43, category: "Secret" },
+        "Noo my Heart": { value: 100, demand: "D", priceRobux: 39, category: "Secret" },
+        "Swaggy Bros": { value: 100, demand: "D", priceRobux: 39, category: "Secret" },
+        "Bacuru and Egguru": { value: 90, demand: "D", priceRobux: 35, category: "Secret" },
+        "Los Spooky Combinasionas": { value: 70, demand: "D", priceRobux: 27, category: "Secret" },
+        "La Grande Combinasion": { value: 70, demand: "D", priceRobux: 27, category: "Secret" },
+        "Chicleteira Noelteira": { value: 45, demand: "D", priceRobux: 17, category: "Secret" },
+        "Los Combinasionas": { value: 45, demand: "D", priceRobux: 17, category: "Secret" },
+        "Los 67": { value: 40, demand: "D", priceRobux: 15, category: "Secret" },
+        "Secret Lucky Block": { value: 40, demand: "D", priceRobux: 15, category: "Secret" },
+        "Mieteteira Bicicleteira": { value: 35, demand: "D", priceRobux: 13, category: "Secret" },
+        "Chicleteira Bicicleteira": { value: 35, demand: "D", priceRobux: 13, category: "Secret" },
+        "Chimnino": { value: 30, demand: "D", priceRobux: 11, category: "Secret" },
+        "Chicleteirina Bicicleteirina": { value: 25, demand: "D", priceRobux: 9, category: "Secret" },
+        "Los Mobilis": { value: 25, demand: "D", priceRobux: 9, category: "Secret" },
+        "67": { value: 20, demand: "D", priceRobux: 7, category: "Secret" },
+        "Rang Ring Bus": { value: 20, demand: "D", priceRobux: 7, category: "Secret" },
+        "Noo my Present": { value: 20, demand: "D", priceRobux: 7, category: "Secret" },
+        "Los Nooo My Hotspotsitos": { value: 20, demand: "D", priceRobux: 7, category: "Secret" },
+        "Arcadopus": { value: 15, demand: "D", priceRobux: 5, category: "Secret" },
+        "Noo my Candy": { value: 15, demand: "D", priceRobux: 5, category: "Secret" },
+        "Pot Hotspot": { value: 15, demand: "D", priceRobux: 5, category: "Secret" },
+        "Los Quesadillas": { value: 15, demand: "D", priceRobux: 5, category: "Secret" },
+        "Burrito Bandito": { value: 15, demand: "D", priceRobux: 5, category: "Secret" },
+        "Chill Puppy": { value: 15, demand: "D", priceRobux: 5, category: "Secret" },
+        "Quesadillo Vampiro": { value: 10, demand: "D", priceRobux: 3, category: "Secret" },
+        "Ho Ho Ho Sahur": { value: 5, demand: "D", priceRobux: 1, category: "Secret" },
+        "Job Job Job Sahur": { value: 5, demand: "D", priceRobux: 1, category: "Secret" },
+        "Frankentteo": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "Los Trios": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "Karker Sahur": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "Las Vaquitas Saturnitas": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "Los Karkeritos": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "Extinct Matteo": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "Pumpkini Spyderini": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "Rocco Disco": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "Reindeer Tralala": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "La Karkerkar Combinasion": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "Yess my Examine": { value: 4, demand: "D", priceRobux: 1, category: "Secret" },
+        "Bisonte Giuppitere": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Karkerkar Kurkur": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Los Matteos": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Trenostruzzo Turbo 4000": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Jackorilla": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Sammyni Spyderini": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Torrtuginni Dragonfrutini": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Dul Dul Dul": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Blackhole Goat": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Chachechi": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Agarrini la Palini": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Los Spyderinis": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Fragola La La La": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Extinct Tralalero": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "La Cucaracha": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Los Tralaleritos": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Los Tortus": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Zombie Tralala": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Vulturino Skeletono": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Boatito Auratito": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "Guerriro Digitale": { value: 2, demand: "D", priceRobux: 0.5, category: "Secret" },
+        "La Vacca Saturno Saturnita": { value: 1, demand: "C", priceRobux: 0.4, category: "Secret" },
+        // ----- Mythic / Brainrot God / その他 -----
+        "Brainrot God (Classic)": { value: 35, demand: "B", priceRobux: 13, category: "Mythic" },
+        "Mythic Pegasus": { value: 8, demand: "C", priceRobux: 3, category: "Mythic" },
+        "Legendary Phoenix": { value: 3, demand: "D", priceRobux: 1.2, category: "Mythic" },
+        "Mythic Jester": { value: 12, demand: "C+", priceRobux: 4.5, category: "Mythic" },
+        "Gingerbread God": { value: 45, demand: "B", priceRobux: 17, category: "Mythic" },
+        "Cosmic Rot": { value: 60, demand: "A", priceRobux: 24, category: "Mythic" },
+        "Inferno Brain": { value: 88, demand: "A-", priceRobux: 34, category: "Mythic" },
+        "Frostbite Brain": { value: 72, demand: "B+", priceRobux: 28, category: "Mythic" },
+        "Golden Skibidi": { value: 1200, demand: "A", priceRobux: 460, category: "Mythic" },
+        "Rainbow Elephant": { value: 3200, demand: "A+"
